@@ -15,21 +15,21 @@ documentation = "https://github.com/TeamDman/teamy-rust-cli" # "https://docs.rs/
 
 [dependencies]
 arbitrary = { version = "1.4.1", features = ["derive"] }
-chrono = "0.4"
+jiff = "1.0.3"
 color-eyre = "0.6.5"
 eyre = "0.6.12"
 tracing = "0.1.41"
 tracing-subscriber = { version = "0.3.19", features = ["env-filter"] }
-teamy-tracing = "=0.2.3"
+teamy-tracing = "=0.3.1"
 tracing-tracy = { version = "0.11", optional = true, default-features = false, features = ["enable", "system-tracing", "context-switch-tracing", "sampling", "code-transfer", "callstack-inlines", "only-localhost"] }
 directories-next = "2"
 tokio = { version = "1.49.0", features = ["full"] }
-teamy-cancellation = { version = "=0.8.3", features = ["async", "figue", "arbitrary", "io"] }
-facet = { package = "teamy-facet", version = "=0.50.0-rc.10", features = ["uuid", "compact_str", "chrono", "net"] }
-facet-csv = { package = "teamy-facet-csv", version = "=0.50.0-rc.12" }
-facet-json = { package = "teamy-facet-json", version = "=0.50.0-rc.12" }
-facet-pretty = { package = "teamy-facet-pretty", version = "=0.50.0-rc.8" }
-figue = { package = "teamy-figue", version = "=6.0.0-rc.8", features = ["arbitrary"] }
+teamy-cancellation = { version = "=0.8.4", features = ["async", "figue", "arbitrary", "io"] }
+facet = { package = "teamy-facet", version = "=0.50.0-rc.11", features = ["uuid", "compact_str", "jiff", "net"] }
+facet-csv = { package = "teamy-facet-csv", version = "=0.50.0-rc.13" }
+facet-json = { package = "teamy-facet-json", version = "=0.50.0-rc.13" }
+facet-pretty = { package = "teamy-facet-pretty", version = "=0.50.0-rc.9" }
+figue = { package = "teamy-figue", version = "=6.0.0-rc.9", features = ["arbitrary"] }
 open = "5"
 crossterm = { version = "0.29", optional = true }
 ratatui = { version = "0.30.2", default-features = false, features = ["crossterm"], optional = true }

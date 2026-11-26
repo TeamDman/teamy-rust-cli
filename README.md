@@ -119,13 +119,14 @@ These names are placeholders and should be renamed in the generated project.
 
 The canonical Rust names alias TeamDman's independent published forks:
 
-- `facet` uses `teamy-facet =0.50.0-rc.10`; `facet-pretty` and Core/Reflect use `0.50.0-rc.8`.
-- `facet-csv` and `facet-json` use their `teamy-facet-* =0.50.0-rc.12` packages; shared Format uses `0.50.0-rc.11`.
-- `figue` uses `teamy-figue =6.0.0-rc.8`, with Figue Attrs `6.0.0-rc.6`.
-- `teamy-cancellation =0.8.3` supplies matching Figue arguments, cancellation execution scopes, and synchronous I/O checkpoints.
+- `facet` uses `teamy-facet =0.50.0-rc.11` with `jiff`. Core, Reflect, and Pretty use `0.50.0-rc.9`.
+- `facet-csv` and `facet-json` use their `teamy-facet-* =0.50.0-rc.13` packages. Shared Format uses `0.50.0-rc.12`.
+- `figue` uses `teamy-figue =6.0.0-rc.9`, with Figue Attrs `6.0.0-rc.7`.
+- `teamy-cancellation =0.8.4` supplies matching Figue arguments, cancellation execution scopes, and synchronous I/O checkpoints.
 
-These are forks, not upstream Facet or Figue releases. Each package resolves
-to one version without patches; all interacting types share Core/Reflect rc.8.
+Each fork package resolves to one version from crates.io. All interacting
+types share Core/Reflect rc.9. Jiff 1 formats build timestamps and log
+filenames in the local time zone.
 Derive packages retain rc.9 and their shared nongeneric enum metadata.
 Cancellation retains its shared scope lifecycle implementation.
 
@@ -134,7 +135,7 @@ copy, while the proxy holder and generic map keys can still allocate. Low-level
 reflection users must replace `OwnedPeek::as_peek()` with `with_peek` callbacks;
 invariant and contravariant proxy shapes are rejected.
 
-NDJSON log files use `teamy-tracing =0.2.3` with Facet JSON. Windows resources use
+NDJSON log files use `teamy-tracing =0.3.1` with Facet JSON. Windows resources use
 `teamy-embed-resource =0.1.0` with manifest discovery disabled;
 `compile_for_everything()` embeds the manifest and icon in binaries, examples,
 and tests. These dependencies replace the Serde-backed JSON logger and TOML
