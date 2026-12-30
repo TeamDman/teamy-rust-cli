@@ -140,13 +140,15 @@ These names are placeholders and should be renamed in the generated project.
 
 The canonical Rust names alias TeamDman's independent published forks:
 
-- `facet` uses `teamy-facet =0.50.0-rc.11`; `facet-pretty` and Core/Reflect use `0.50.0-rc.9`.
-- `facet-csv` and `facet-json` use their `teamy-facet-* =0.50.0-rc.13` packages; shared Format uses `0.50.0-rc.12`.
+- `facet` uses `teamy-facet =0.50.0-rc.11` with `jiff`. Core, Reflect, and Pretty use `0.50.0-rc.9`.
+- `facet-csv` and `facet-json` use their `teamy-facet-* =0.50.0-rc.13` packages. Shared Format uses `0.50.0-rc.12`.
 - `figue` uses `teamy-figue =6.0.0-rc.10`, with Figue Attrs `6.0.0-rc.7`.
 - `teamy-cancellation =0.8.5` supplies matching Figue arguments, cancellation execution scopes, and synchronous I/O checkpoints.
 
-These are forks, not upstream Facet or Figue releases. Each package resolves
-to one version without patches; all interacting types share Core/Reflect rc.9.
+These are forks, not upstream Facet or Figue releases. Each fork package
+resolves to one version from crates.io without patches; all interacting types
+share Core/Reflect rc.9. Jiff 1 formats build timestamps and log filenames in
+the local time zone.
 Derive packages retain rc.9 and their shared nongeneric enum metadata.
 Cancellation retains its shared scope lifecycle implementation.
 

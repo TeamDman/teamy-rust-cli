@@ -15,10 +15,9 @@ pub mod windows_shell;
 mod windows_startup;
 
 use crate::cli::Cli;
-use chrono::DateTime;
-use chrono::Local;
-use chrono::Utc;
 use eyre::WrapErr;
+use jiff::Timestamp;
+use jiff::tz::TimeZone;
 use std::env;
 use std::io::IsTerminal;
 use std::io::{self};
@@ -28,13 +27,13 @@ use teamy_cancellation::CtrlCHandler;
 fn version() -> String {
     let built_at = option_env!("BUILD_TIMESTAMP_UNIX")
         .and_then(|value| value.parse::<i64>().ok())
-        .and_then(|timestamp| DateTime::<Utc>::from_timestamp(timestamp, 0))
+        .and_then(|timestamp| Timestamp::from_second(timestamp).ok())
         .map_or_else(
             || "unknown build time".to_string(),
             |timestamp| {
                 timestamp
-                    .with_timezone(&Local)
-                    .format("%Y-%m-%d %H:%M:%S %Z")
+                    .to_zoned_datetime(TimeZone::system())
+                    .strftime("%Y-%m-%d %H:%M:%S %:z")
                     .to_string()
             },
         );

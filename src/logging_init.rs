@@ -1,6 +1,6 @@
 use crate::cli::global_args::GlobalArgs;
-use chrono::Local;
 use eyre::bail;
+use jiff::ZonedDateTime;
 use std::fmt::Display;
 use std::fs;
 use std::fs::File;
@@ -88,7 +88,8 @@ pub fn init_logging(
     let json_log_path = match global_args.log_file.as_ref() {
         None => None,
         Some(path) if PathBuf::from(path).is_dir() => {
-            let timestamp = Local::now().format("%Y-%m-%d_%H-%M-%S");
+            let now = ZonedDateTime::now();
+            let timestamp = now.strftime("%Y-%m-%d_%H-%M-%S");
             let filename = format!("log_{timestamp}.ndjson");
             Some(PathBuf::from(path).join(filename))
         }

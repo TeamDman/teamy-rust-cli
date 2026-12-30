@@ -15,7 +15,7 @@ documentation = "https://github.com/TeamDman/teamy-rust-cli" # "https://docs.rs/
 
 [dependencies]
 arbitrary = { version = "1.4.1", features = ["derive"] }
-chrono = "0.4"
+jiff = "1.0.3"
 color-eyre = "0.6.5"
 eyre = "0.6.12"
 tracing = "0.1.41"
@@ -25,7 +25,7 @@ tracing-tracy = { version = "0.11", optional = true, default-features = false, f
 directories-next = "2"
 tokio = { version = "1.49.0", features = ["full"] }
 teamy-cancellation = { version = "=0.8.5", features = ["async", "figue", "arbitrary", "io"] }
-facet = { package = "teamy-facet", version = "=0.50.0-rc.11", features = ["uuid", "compact_str", "chrono", "net"] }
+facet = { package = "teamy-facet", version = "=0.50.0-rc.11", features = ["uuid", "compact_str", "jiff", "net"] }
 facet-csv = { package = "teamy-facet-csv", version = "=0.50.0-rc.13" }
 facet-json = { package = "teamy-facet-json", version = "=0.50.0-rc.13" }
 facet-pretty = { package = "teamy-facet-pretty", version = "=0.50.0-rc.9" }
@@ -36,7 +36,6 @@ ratatui = { version = "0.30.2", default-features = false, features = ["crossterm
 unicode-width = { version = "0.2", optional = true }
 cloud_terrastodon_ui_shell = { git = "https://github.com/AAFC-Cloud/Cloud-Terrastodon.git", rev = "d27f6b802096ef8e3d6db1f45910889d3190216e", optional = true }
 eframe = { version = "0.36.2", default-features = false, features = ["accesskit", "default_fonts", "glow", "links", "persistence"], optional = true }
-jiff = { version = "1.0.3", default-features = false, features = ["std"], optional = true }
 
 [dev-dependencies]
 tempfile = "3.27"
@@ -53,9 +52,7 @@ default = ["desktop-ui"]
 desktop-ui = [
     "dep:cloud_terrastodon_ui_shell",
     "dep:eframe",
-    "dep:jiff",
     "dep:raw-window-handle",
-    "facet/jiff",
     "windows-foundation",
     "windows/Win32_Storage_EnhancedStorage",
     "windows/Win32_System_Com",
