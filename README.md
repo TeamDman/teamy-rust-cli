@@ -26,6 +26,7 @@ This template exists to remove the repeated setup work for a new CLI project. It
 - cancellation signals and linked execution scopes from `teamy-cancellation`
 - optional caller-owned inline terminal, bounded log replay and screen navigation; see [terminal foundation](docs/terminal-foundation.md)
 - optional Windows tray and owned-console backend; nothing is activated by default, and the native path still needs manual qualification
+- default-enabled `desktop-ui` portal shell powered by `cloud_terrastodon_ui_shell` (`gui`, `gui open [--route <address>] [--tray]`, `gui install-shortcut`) with Omnibar, multi-window/split/grouped tabs, collapsible Main nav, Resource header + zero-margin Resource nav, reflected & hierarchical tree tables (`ShellCheckbox`, `+`/`-` level controls), optional Data nav, History, built-in Light/Dark/Auto Themes, DPI/placement persistence, embedded `main_icon`, and Windows `AppUserModelID` + Start Menu `.lnk` identity (pass `--no-default-features` for CLI-only builds without `eframe`)
 
 ## Quick Start
 
@@ -79,6 +80,26 @@ Show the resolved cache directory:
 
 ```powershell
 cargo run -- cache show
+```
+
+Launch the desktop portal shell (or jump directly to a canonical route):
+
+```powershell
+cargo run -- gui
+cargo run -- gui open --route my-nav-2/explorer/alpha-widget
+cargo run -- gui open --tray
+```
+
+Install or refresh the per-user Windows Start Menu `.lnk` shortcut with explicit `AppUserModelID`:
+
+```powershell
+cargo run -- gui install-shortcut
+```
+
+Build a fast CLI-only binary without `eframe` or `cloud_terrastodon_ui_shell`:
+
+```powershell
+cargo build --no-default-features
 ```
 
 Write structured logs to disk while still logging to stderr:

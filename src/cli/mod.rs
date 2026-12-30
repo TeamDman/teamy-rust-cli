@@ -1,12 +1,16 @@
 pub mod cache;
 pub mod facet_shape;
 pub mod global_args;
+#[cfg(feature = "desktop-ui")]
+pub mod gui;
 pub mod home;
 pub mod init;
 pub mod output;
 
 use crate::cli::cache::CacheArgs;
 use crate::cli::global_args::GlobalArgs;
+#[cfg(feature = "desktop-ui")]
+use crate::cli::gui::GuiArgs;
 use crate::cli::home::HomeArgs;
 use crate::cli::init::InitArgs;
 use crate::cli::output::CliOutput;
@@ -48,6 +52,10 @@ impl Cli {
     ///
     /// This function will return an error if the tokio runtime cannot be built or if the command fails.
     pub fn invoke(self, cancellation: &CancellationScope) -> eyre::Result<CliOutput> {
+        #[cfg(feature = "desktop-ui")]
+        if let Command::Gui(args) = self.command {
+            return args.invoke(cancellation);
+        }
         let runtime = Builder::new_multi_thread()
             .enable_all()
             .build()
@@ -66,6 +74,9 @@ impl Cli {
 pub enum Command {
     /// Cache-related commands.
     Cache(CacheArgs),
+    /// Desktop portal GUI and Windows shell shortcut commands.
+    #[cfg(feature = "desktop-ui")]
+    Gui(GuiArgs),
     /// Home-related commands.
     Home(HomeArgs),
     /// Scaffold a new Teamy Rust CLI repository.
@@ -76,9 +87,13 @@ impl Command {
     /// # Errors
     ///
     /// This function will return an error if the subcommand fails.
-    pub async fn invoke(self, _cancellation: &CancellationScope) -> eyre::Result<CliOutput> {
+    pub async fn invoke(self, cancellation: &CancellationScope) -> eyre::Result<CliOutput> {
+        #[cfg(not(feature = "desktop-ui"))]
+        let _ = cancellation;
         match self {
             Command::Cache(args) => args.invoke().await,
+            #[cfg(feature = "desktop-ui")]
+            Command::Gui(args) => args.invoke(cancellation),
             Command::Home(args) => args.invoke().await,
             Command::Init(args) => args.invoke().await,
         }

@@ -1,4 +1,6 @@
 pub mod cli;
+#[cfg(feature = "desktop-ui")]
+pub mod gui;
 pub mod logging_init;
 pub mod paths;
 #[cfg(feature = "inline-terminal")]
@@ -7,6 +9,8 @@ pub mod terminal;
 pub mod ui_process;
 #[cfg(all(windows, feature = "windows-foundation"))]
 pub mod windows_foundation;
+#[cfg(feature = "desktop-ui")]
+pub mod windows_shell;
 #[cfg(windows)]
 mod windows_startup;
 
