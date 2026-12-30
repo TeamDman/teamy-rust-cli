@@ -4,6 +4,7 @@ use facet::Facet;
 use facet_json::SerializeOptions;
 use facet_pretty::ColorMode;
 use facet_pretty::PrettyPrinter;
+use std::fmt;
 use std::io::Write;
 use teamy_cancellation::CancellableWriter;
 use teamy_cancellation::CancellationScope;
@@ -20,8 +21,8 @@ pub enum OutputFormat {
 
 pub struct CliOutput(Option<Box<dyn CliOutputValue>>);
 
-impl core::fmt::Debug for CliOutput {
-    fn fmt(&self, f: &mut core::fmt::Formatter<'_>) -> core::fmt::Result {
+impl fmt::Debug for CliOutput {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
         f.debug_struct("CliOutput")
             .field("has_value", &self.0.is_some())
             .finish()
@@ -104,7 +105,7 @@ where
     ) -> eyre::Result<()> {
         match format {
             OutputFormat::Text => {
-                let rendered = std::fmt::from_fn(|formatter| {
+                let rendered = fmt::from_fn(|formatter| {
                     PrettyPrinter::new()
                         .with_colors(if output_is_terminal {
                             ColorMode::Always

@@ -1,6 +1,8 @@
 use super::super::TrayAction;
 use std::cell::RefCell;
+use std::ffi::c_void;
 use std::io;
+use std::mem;
 use std::sync::Arc;
 use std::sync::OnceLock;
 use std::sync::atomic::AtomicU64;
@@ -140,7 +142,7 @@ impl ShutdownEvent {
         Ok(Self(handle.0 as isize))
     }
     fn handle(&self) -> HANDLE {
-        HANDLE(self.0 as *mut std::ffi::c_void)
+        HANDLE(self.0 as *mut c_void)
     }
     fn signal(&self) -> io::Result<()> {
         // SAFETY: The Arc-shared handle remains alive throughout the call.
@@ -168,7 +170,7 @@ fn emit(event: TrayEvent) {
 
 fn icon(hwnd: HWND, add: bool) -> io::Result<()> {
     let mut data = NOTIFYICONDATAW {
-        cbSize: u32::try_from(std::mem::size_of::<NOTIFYICONDATAW>()).map_err(io::Error::other)?,
+        cbSize: u32::try_from(mem::size_of::<NOTIFYICONDATAW>()).map_err(io::Error::other)?,
         hWnd: hwnd,
         uID: 1,
         ..Default::default()

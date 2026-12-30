@@ -1,7 +1,10 @@
+use std::env;
 use std::fs;
 use std::path::Path;
 use std::path::PathBuf;
+use std::process;
 use std::process::Command;
+use std::process::Output;
 use std::time::SystemTime;
 use std::time::UNIX_EPOCH;
 
@@ -18,7 +21,11 @@ fn init_scaffolds_template_and_refuses_implicit_overwrite() {
         String::from_utf8_lossy(&first.stdout),
         String::from_utf8_lossy(&first.stderr)
     );
-    assert!(destination.join("Cargo.toml").is_file());
+    let manifest =
+        fs::read_to_string(destination.join("Cargo.toml")).expect("read scaffold metadata");
+    assert!(manifest.contains(r#"expect_used = "deny""#));
+    assert!(manifest.contains(r#"unwrap_used = "deny""#));
+    assert!(destination.join("clippy.toml").is_file());
     assert!(destination.join("src").join("main.rs").is_file());
     assert!(destination.join("README.md").is_file());
     assert!(!destination.join(".git").exists());
@@ -46,7 +53,7 @@ fn init_scaffolds_template_and_refuses_implicit_overwrite() {
     fs::remove_dir_all(temp_root).expect("failed to clean temp test directory");
 }
 
-fn run_init(destination: &Path) -> std::process::Output {
+fn run_init(destination: &Path) -> Output {
     Command::new(env!("CARGO_BIN_EXE_teamy-rust-cli"))
         .args(["--output-format", "json", "init"])
         .arg(destination)
@@ -59,7 +66,7 @@ fn unique_temp_dir(name: &str) -> PathBuf {
         .duration_since(UNIX_EPOCH)
         .expect("system clock should be after Unix epoch")
         .as_nanos();
-    let path = std::env::temp_dir().join(format!("{name}-{}-{timestamp}", std::process::id()));
+    let path = env::temp_dir().join(format!("{name}-{}-{timestamp}", process::id()));
     if path.exists() {
         fs::remove_dir_all(&path).expect("failed to remove stale temp test directory");
     }

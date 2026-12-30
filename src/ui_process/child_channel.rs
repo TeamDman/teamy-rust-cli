@@ -1,7 +1,17 @@
 use std::ffi::OsString;
+#[cfg(windows)]
+use std::ffi::c_void;
+#[cfg(windows)]
+use std::fs::File;
 use std::io::Read;
 use std::io::Write;
 use std::io::{self};
+#[cfg(windows)]
+use std::os::windows::io::OwnedHandle;
+#[cfg(windows)]
+use std::ptr;
+#[cfg(windows)]
+use windows::Win32::Foundation::HANDLE;
 
 /// Open the dedicated owner pipes passed to a child created by this module.
 /// On Windows, only the actual parent process may supply the handles.
@@ -13,10 +23,8 @@ pub fn connect_child(
 ) -> io::Result<(Box<dyn Read + Send>, Box<dyn Write + Send>)> {
     use std::os::windows::io::AsRawHandle;
     use std::os::windows::io::FromRawHandle;
-    use std::os::windows::io::OwnedHandle;
     use windows::Wdk::System::Threading::NtQueryInformationProcess;
     use windows::Wdk::System::Threading::ProcessBasicInformation;
-    use windows::Win32::Foundation::HANDLE;
     use windows::Win32::System::Threading::GetCurrentProcess;
     use windows::Win32::System::Threading::OpenProcess;
     use windows::Win32::System::Threading::PROCESS_BASIC_INFORMATION;
@@ -65,7 +73,7 @@ pub fn connect_child(
             ProcessBasicInformation,
             (&raw mut basic).cast(),
             u32::try_from(size_of::<PROCESS_BASIC_INFORMATION>()).map_err(io::Error::other)?,
-            std::ptr::null_mut(),
+            ptr::null_mut(),
         )
     };
     if status.0 < 0 {
@@ -98,16 +106,11 @@ pub fn connect_child(
     }
     let input = duplicate(&parent, input)?;
     let output = duplicate(&parent, output)?;
-    Ok((
-        Box::new(std::fs::File::from(input)),
-        Box::new(std::fs::File::from(output)),
-    ))
+    Ok((Box::new(File::from(input)), Box::new(File::from(output))))
 }
 
 #[cfg(windows)]
-pub(in crate::ui_process) fn creation_time(
-    process: windows::Win32::Foundation::HANDLE,
-) -> io::Result<u64> {
+pub(in crate::ui_process) fn creation_time(process: HANDLE) -> io::Result<u64> {
     use windows::Win32::Foundation::FILETIME;
     use windows::Win32::System::Threading::GetProcessTimes;
     let (mut created, mut exited, mut kernel, mut user) = (
@@ -131,16 +134,11 @@ pub(in crate::ui_process) fn creation_time(
 }
 
 #[cfg(windows)]
-fn duplicate(
-    parent: &std::os::windows::io::OwnedHandle,
-    value: usize,
-) -> io::Result<std::os::windows::io::OwnedHandle> {
+fn duplicate(parent: &OwnedHandle, value: usize) -> io::Result<OwnedHandle> {
     use std::os::windows::io::AsRawHandle;
     use std::os::windows::io::FromRawHandle;
-    use std::os::windows::io::OwnedHandle;
     use windows::Win32::Foundation::DUPLICATE_SAME_ACCESS;
     use windows::Win32::Foundation::DuplicateHandle;
-    use windows::Win32::Foundation::HANDLE;
     use windows::Win32::System::Threading::GetCurrentProcess;
     let mut result = HANDLE::default();
     // SAFETY: This function obtains the current process pseudo-handle.
@@ -149,7 +147,7 @@ fn duplicate(
     unsafe {
         DuplicateHandle(
             HANDLE(parent.as_raw_handle()),
-            HANDLE(value as *mut std::ffi::c_void),
+            HANDLE(value as *mut c_void),
             current,
             &raw mut result,
             0,

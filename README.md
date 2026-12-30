@@ -119,13 +119,13 @@ These names are placeholders and should be renamed in the generated project.
 
 The canonical Rust names alias TeamDman's independent published forks:
 
-- `facet` uses `teamy-facet =0.50.0-rc.10`; `facet-pretty` and Core/Reflect use `0.50.0-rc.8`.
-- `facet-csv` and `facet-json` use their `teamy-facet-* =0.50.0-rc.12` packages; shared Format uses `0.50.0-rc.11`.
-- `figue` uses `teamy-figue =6.0.0-rc.8`, with Figue Attrs `6.0.0-rc.6`.
-- `teamy-cancellation =0.8.3` supplies matching Figue arguments, cancellation execution scopes, and synchronous I/O checkpoints.
+- `facet` uses `teamy-facet =0.50.0-rc.11`; `facet-pretty` and Core/Reflect use `0.50.0-rc.9`.
+- `facet-csv` and `facet-json` use their `teamy-facet-* =0.50.0-rc.13` packages; shared Format uses `0.50.0-rc.12`.
+- `figue` uses `teamy-figue =6.0.0-rc.10`, with Figue Attrs `6.0.0-rc.7`.
+- `teamy-cancellation =0.8.5` supplies matching Figue arguments, cancellation execution scopes, and synchronous I/O checkpoints.
 
 These are forks, not upstream Facet or Figue releases. Each package resolves
-to one version without patches; all interacting types share Core/Reflect rc.8.
+to one version without patches; all interacting types share Core/Reflect rc.9.
 Derive packages retain rc.9 and their shared nongeneric enum metadata.
 Cancellation retains its shared scope lifecycle implementation.
 
@@ -134,7 +134,7 @@ copy, while the proxy holder and generic map keys can still allocate. Low-level
 reflection users must replace `OwnedPeek::as_peek()` with `with_peek` callbacks;
 invariant and contravariant proxy shapes are rejected.
 
-NDJSON log files use `teamy-tracing =0.2.3` with Facet JSON. Windows resources use
+NDJSON log files use `teamy-tracing =0.3.1` with Facet JSON. Windows resources use
 `teamy-embed-resource =0.1.0` with manifest discovery disabled;
 `compile_for_everything()` embeds the manifest and icon in binaries, examples,
 and tests. These dependencies replace the Serde-backed JSON logger and TOML
@@ -152,6 +152,16 @@ shutdown owners should use a cooperative scope and retain their required child
 work.
 
 ## Quality Gate
+
+The template denies Clippy's `unwrap_used`, `expect_used`, and
+`disallowed_types` lints. Propagate fallible operations with `?` and add
+context where it helps the caller, or handle a missing value explicitly.
+Clippy allows `unwrap` and `expect` in test code for fixture assertions.
+Figue's custom `DriverResult::unwrap` is not a standard-library unwrap:
+it renders help, version and argument errors with their intended exit codes.
+In a multi-crate workspace, put the lints under `[workspace.lints.clippy]`
+and set `[lints]` with `workspace = true` in each package.
+
 
 Run the standard validation flow with:
 

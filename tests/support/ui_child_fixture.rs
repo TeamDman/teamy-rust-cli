@@ -1,19 +1,23 @@
 //! Invented child protocol fixture. It never opens a console or network listener.
+use std::env;
 use std::io::Write;
 use std::io::{self};
+use std::process;
+use std::thread;
+use std::time::Duration;
 use teamy_rust_cli::ui_process::Message;
 use teamy_rust_cli::ui_process::connect_child;
 use teamy_rust_cli::ui_process::read_message;
 use teamy_rust_cli::ui_process::write_message;
 
 fn main() -> io::Result<()> {
-    let args = std::env::args_os().skip(1).collect::<Vec<_>>();
+    let args = env::args_os().skip(1).collect::<Vec<_>>();
     let mode = args
         .first()
         .and_then(|value| value.to_str())
         .unwrap_or("normal");
     if mode == "crash" {
-        std::process::exit(23);
+        process::exit(23);
     }
     let (mut input, mut output): (Box<dyn io::Read + Send>, Box<dyn Write + Send>) =
         if args.iter().any(|value| value == "--teamy-ui-ipc") {
@@ -32,8 +36,7 @@ fn main() -> io::Result<()> {
     let Message::Hello { generation } = read_message(&mut input)? else {
         return Err(io::Error::other("expected hello"));
     };
-    if mode == "argv" && std::env::args().nth(2).as_deref() != Some("space \\\"quote\" trailing\\")
-    {
+    if mode == "argv" && env::args().nth(2).as_deref() != Some("space \\\"quote\" trailing\\") {
         return Err(io::Error::other("argument quoting changed"));
     }
     let reply_generation = if mode == "stale" {
@@ -56,7 +59,7 @@ fn main() -> io::Result<()> {
     }
     if mode == "disconnect" {
         drop(output);
-        std::thread::sleep(std::time::Duration::from_secs(2));
+        thread::sleep(Duration::from_secs(2));
         return Ok(());
     }
     if mode == "intent" {
@@ -80,7 +83,7 @@ fn main() -> io::Result<()> {
         return Ok(());
     }
     if mode == "slow" {
-        std::thread::sleep(std::time::Duration::from_millis(800));
+        thread::sleep(Duration::from_millis(800));
         return Ok(());
     }
     loop {

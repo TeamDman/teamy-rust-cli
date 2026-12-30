@@ -1,5 +1,8 @@
 use directories_next::ProjectDirs;
 use eyre::bail;
+use std::env;
+use std::fs;
+use std::ops::Deref;
 use std::path::Path;
 use std::path::PathBuf;
 use std::sync::LazyLock;
@@ -12,7 +15,7 @@ pub static CACHE_DIR: LazyLock<CacheHome> = LazyLock::new(|| match CacheHome::re
     Ok(c) => c,
     Err(e) => {
         warn!("Failed to resolve cache home: {}", e);
-        CacheHome(std::env::current_dir().unwrap_or_else(|_| PathBuf::from(".")))
+        CacheHome(env::current_dir().unwrap_or_else(|_| PathBuf::from(".")))
     }
 });
 
@@ -29,7 +32,7 @@ impl CacheHome {
     ///
     /// This function will return an error if the cache directory cannot be determined.
     pub fn resolve() -> eyre::Result<CacheHome> {
-        if let Ok(override_dir) = std::env::var(super::APP_CACHE_ENV_VAR) {
+        if let Ok(override_dir) = env::var(super::APP_CACHE_ENV_VAR) {
             return Ok(CacheHome(PathBuf::from(override_dir)));
         }
         // TODO(template): replace the organization name below if the generated project uses a different owner.
@@ -41,7 +44,7 @@ impl CacheHome {
     }
 }
 
-impl std::ops::Deref for CacheHome {
+impl Deref for CacheHome {
     type Target = Path;
 
     fn deref(&self) -> &Self::Target {
@@ -62,18 +65,18 @@ pub fn clean_cache() -> eyre::Result<CleanResult> {
         return Ok(result);
     }
 
-    for entry in std::fs::read_dir(cache_dir)? {
+    for entry in fs::read_dir(cache_dir)? {
         let entry = entry?;
         let path = entry.path();
         if path.is_dir() {
-            std::fs::remove_dir_all(&path)?;
+            fs::remove_dir_all(&path)?;
             result.entries_removed += 1;
         }
     }
 
     // Remove the cache directory itself if empty
-    if std::fs::read_dir(cache_dir)?.next().is_none() {
-        std::fs::remove_dir(cache_dir)?;
+    if fs::read_dir(cache_dir)?.next().is_none() {
+        fs::remove_dir(cache_dir)?;
     }
 
     Ok(result)

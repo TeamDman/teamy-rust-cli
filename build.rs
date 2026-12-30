@@ -1,12 +1,15 @@
+use std::env;
+use std::fmt::Arguments;
 use std::process::Command;
 use std::time::SystemTime;
 use std::time::UNIX_EPOCH;
 
-fn main() {
+fn main() -> Result<(), String> {
     add_build_script_inputs();
-    add_exe_resources();
+    add_exe_resources()?;
     add_git_metadata();
-    add_build_timestamp();
+    add_build_timestamp()?;
+    Ok(())
 }
 
 /// Cargo consumes these stdout instructions before the runtime logger exists.
@@ -14,7 +17,7 @@ fn main() {
     clippy::disallowed_macros,
     reason = "Build-script stdout is Cargo's instruction protocol, not runtime logging"
 )]
-fn cargo_instruction(instruction: std::fmt::Arguments<'_>) {
+fn cargo_instruction(instruction: Arguments<'_>) {
     println!("cargo:{instruction}");
 }
 
@@ -26,12 +29,12 @@ fn add_build_script_inputs() {
 }
 
 /// Embeds the Windows manifest and icon into binaries, examples, and tests.
-fn add_exe_resources() {
+fn add_exe_resources() -> Result<(), String> {
     cargo_instruction(format_args!("rerun-if-changed=resources"));
 
     embed_resource::compile_for_everything("resources/app.rc", embed_resource::NONE)
         .manifest_required()
-        .expect("failed to embed resources");
+        .map_err(|error| format!("failed to embed resources: {error}"))
 }
 
 /// In your code you can now access git metadata using
@@ -49,7 +52,7 @@ fn add_git_metadata() {
             .unwrap_or_else(|| "detached".to_string())
     });
     let repository = git_output(&["remote", "get-url", "origin"])
-        .or_else(|| std::env::var("CARGO_PKG_REPOSITORY").ok())
+        .or_else(|| env::var("CARGO_PKG_REPOSITORY").ok())
         .unwrap_or_else(|| "unknown".to_string());
     let dirty = match git_output_allow_empty(&["status", "--short", "--untracked-files=no"]) {
         Some(status) if status.is_empty() => "clean",
@@ -99,11 +102,12 @@ fn git_output_allow_empty(args: &[&str]) -> Option<String> {
 }
 
 /// Capture build time as a UTC instant so the runtime can render it in the user's local timezone.
-fn add_build_timestamp() {
+fn add_build_timestamp() -> Result<(), String> {
     let timestamp = SystemTime::now()
         .duration_since(UNIX_EPOCH)
-        .expect("system clock should be after Unix epoch")
+        .map_err(|error| format!("system clock is before the Unix epoch: {error}"))?
         .as_secs();
 
     cargo_instruction(format_args!("rustc-env=BUILD_TIMESTAMP_UNIX={timestamp}"));
+    Ok(())
 }

@@ -14,6 +14,8 @@ use crate::cli::Cli;
 use chrono::DateTime;
 use chrono::Local;
 use chrono::Utc;
+use eyre::WrapErr;
+use std::env;
 use std::io::IsTerminal;
 use std::io::{self};
 use teamy_cancellation::CtrlCHandler;
@@ -49,10 +51,6 @@ fn version() -> String {
 /// # Errors
 ///
 /// This function will return an error if `color_eyre` installation, CLI parsing, logging initialization, command execution, or command output rendering fails.
-///
-/// # Panics
-///
-/// Panics if the CLI schema is invalid (should never happen with correct code).
 pub fn main() -> eyre::Result<()> {
     // Install color_eyre for better error reports
     color_eyre::install()?;
@@ -76,8 +74,8 @@ pub fn main() -> eyre::Result<()> {
 
     let cli: Cli = figue::Driver::new(
         figue::builder::<Cli>()
-            .expect("schema should be valid")
-            .cli(move |cli| cli.args_os(std::env::args_os().skip(1)).strict())
+            .wrap_err("invalid CLI schema")?
+            .cli(move |cli| cli.args_os(env::args_os().skip(1)).strict())
             .help(move |help| {
                 // TODO(template): replace the implementation git URL with the generated repository path.
                 help.version(version)

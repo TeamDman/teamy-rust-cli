@@ -1,4 +1,5 @@
 use crate::cli::output::CliOutput;
+use crate::paths::APP_HOME;
 use arbitrary::Arbitrary;
 use eyre::Context;
 use eyre::Result;
@@ -15,16 +16,13 @@ impl HomeOpenArgs {
     /// or the file manager cannot be launched.
     #[expect(
         clippy::unused_async,
+        clippy::unused_async_trait_impl,
         reason = "command invoke methods share the async CLI dispatch shape"
     )]
     pub async fn invoke(self) -> Result<CliOutput> {
-        crate::paths::APP_HOME.ensure_dir()?;
-        open::that_detached(crate::paths::APP_HOME.0.as_path()).wrap_err_with(|| {
-            format!(
-                "Failed to open {} in file manager",
-                crate::paths::APP_HOME.0.display()
-            )
-        })?;
+        APP_HOME.ensure_dir()?;
+        open::that_detached(APP_HOME.0.as_path())
+            .wrap_err_with(|| format!("Failed to open {} in file manager", APP_HOME.0.display()))?;
         Ok(CliOutput::none())
     }
 }

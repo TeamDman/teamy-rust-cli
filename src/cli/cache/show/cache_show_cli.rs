@@ -1,4 +1,5 @@
 use crate::cli::output::CliOutput;
+use crate::paths::CACHE_DIR;
 use arbitrary::Arbitrary;
 use eyre::Result;
 use facet::Facet;
@@ -18,11 +19,12 @@ impl CacheShowArgs {
     /// This function does not return any errors.
     #[expect(
         clippy::unused_async,
+        clippy::unused_async_trait_impl,
         reason = "command invoke methods share the async CLI dispatch shape"
     )]
     pub async fn invoke(self) -> Result<CliOutput> {
         Ok(CliOutput::facet(CacheShowReport {
-            path: crate::paths::CACHE_DIR.display().to_string(),
+            path: CACHE_DIR.display().to_string(),
         }))
     }
 }

@@ -2,6 +2,7 @@ use super::CliOutput;
 use super::OutputFormat;
 use facet::Facet;
 use std::cell::Cell;
+use std::error::Error;
 use std::fmt;
 use std::io;
 use std::io::Write;
@@ -127,7 +128,7 @@ fn each_output_format_stops_writing_and_keeps_typed_cancellation() -> eyre::Resu
             let cancellation = error.as_cancellation().unwrap();
             assert_eq!(cancellation.reason, "cancelled during output");
             assert_eq!(writer.write_calls, 1);
-            assert!(!writer.bytes.is_empty());
+            assert_ne!(writer.bytes, [] as [u8; 0]);
             assert_eq!(writer.flushes, 0);
             eyre::Ok(())
         })?;
@@ -144,7 +145,7 @@ impl fmt::Display for OriginalFailure {
     }
 }
 
-impl std::error::Error for OriginalFailure {}
+impl Error for OriginalFailure {}
 
 #[test]
 fn output_errors_keep_the_original_writer_kind_and_payload() -> eyre::Result<()> {
@@ -160,7 +161,7 @@ fn output_errors_keep_the_original_writer_kind_and_payload() -> eyre::Result<()>
         let original = error.downcast_ref::<io::Error>().unwrap();
         assert_eq!(original.kind(), io::ErrorKind::BrokenPipe);
         assert!(original.get_ref().unwrap().is::<OriginalFailure>());
-        assert!(writer.bytes.is_empty());
+        assert_eq!(writer.bytes, [] as [u8; 0]);
         assert_eq!(writer.flushes, 0);
         Ok(())
     })

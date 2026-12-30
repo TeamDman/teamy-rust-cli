@@ -324,14 +324,16 @@ fn acknowledgement_for_unsent_record_is_rejected() {
 #[cfg(windows)]
 #[test]
 fn child_bootstrap_rejects_a_parent_id_that_is_not_its_parent() {
+    use std::process;
+    use teamy_rust_cli::ui_process::connect_child;
     let args = [
         OsString::from("--teamy-ui-ipc"),
-        OsString::from(std::process::id().to_string()),
+        OsString::from(process::id().to_string()),
         OsString::from("0"),
         OsString::from("1"),
         OsString::from("2"),
     ];
-    let Err(error) = teamy_rust_cli::ui_process::connect_child(&args) else {
+    let Err(error) = connect_child(&args) else {
         panic!("accepted a non-parent process");
     };
     assert_eq!(error.kind(), io::ErrorKind::PermissionDenied);
@@ -389,6 +391,7 @@ fn unrelated_inheritable_handle_does_not_reach_child() {
     use windows::Win32::System::Pipes::CreatePipe;
     use windows::Win32::System::Pipes::PeekNamedPipe;
     use windows::core::HRESULT;
+    use windows::core::Result as WindowsResult;
 
     fn sentinel() -> (OwnedHandle, OwnedHandle) {
         let security = SECURITY_ATTRIBUTES {
@@ -414,7 +417,7 @@ fn unrelated_inheritable_handle_does_not_reach_child() {
         .unwrap();
         (read, write)
     }
-    fn peek(read: &OwnedHandle) -> windows::core::Result<()> {
+    fn peek(read: &OwnedHandle) -> WindowsResult<()> {
         // SAFETY: The read end is valid; the zero-length peek does not block or access a buffer.
         unsafe { PeekNamedPipe(HANDLE(read.as_raw_handle()), None, 0, None, None, None) }
     }

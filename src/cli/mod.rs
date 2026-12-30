@@ -16,6 +16,7 @@ use facet::Facet;
 use figue::FigueBuiltins;
 use figue::{self as args};
 use teamy_cancellation::CancellationScope;
+use tokio::runtime::Builder;
 
 /// A demonstration command line utility.
 ///
@@ -47,7 +48,7 @@ impl Cli {
     ///
     /// This function will return an error if the tokio runtime cannot be built or if the command fails.
     pub fn invoke(self, cancellation: &CancellationScope) -> eyre::Result<CliOutput> {
-        let runtime = tokio::runtime::Builder::new_multi_thread()
+        let runtime = Builder::new_multi_thread()
             .enable_all()
             .build()
             .wrap_err("Failed to build tokio runtime")?;

@@ -1,8 +1,12 @@
 #![cfg_attr(windows, windows_subsystem = "windows")]
 
 #[cfg(windows)]
-fn main() -> std::io::Result<()> {
-    use std::io;
+use std::io;
+
+#[cfg(windows)]
+fn main() -> io::Result<()> {
+    use std::env;
+    use std::sync::mpsc::TryRecvError;
     use std::thread;
     use std::time::Duration;
     use teamy_rust_cli::windows_foundation::ConsoleState;
@@ -12,7 +16,7 @@ fn main() -> std::io::Result<()> {
     use teamy_rust_cli::windows_foundation::native::OwnedConsole;
     use teamy_rust_cli::windows_foundation::native::TrayEvent;
 
-    let (console, state) = match std::env::args().nth(1).as_deref() {
+    let (console, state) = match env::args().nth(1).as_deref() {
         Some("--shared") => (None, ConsoleState::SharedOrConPty),
         Some("--owned") => (Some(OwnedConsole::allocate()?), ConsoleState::OwnedVisible),
         _ => {
@@ -32,7 +36,8 @@ fn main() -> std::io::Result<()> {
         match events.try_recv() {
             Ok(TrayEvent::Action(TrayAction::Exit)) => break Ok(()),
             Ok(TrayEvent::Action(action)) if state == ConsoleState::SharedOrConPty => {
-                if session.handle(action).unwrap_err().kind() != io::ErrorKind::PermissionDenied {
+                if !matches!(session.handle(action), Err(error) if error.kind() == io::ErrorKind::PermissionDenied)
+                {
                     break Err(io::Error::other("shared console check failed"));
                 }
             }
@@ -42,8 +47,8 @@ fn main() -> std::io::Result<()> {
                 }
             }
             Ok(TrayEvent::Error(error)) => break Err(io::Error::other(error)),
-            Err(std::sync::mpsc::TryRecvError::Empty) => thread::sleep(Duration::from_millis(50)),
-            Err(std::sync::mpsc::TryRecvError::Disconnected) => {
+            Err(TryRecvError::Empty) => thread::sleep(Duration::from_millis(50)),
+            Err(TryRecvError::Disconnected) => {
                 break Err(io::Error::other("tray event channel disconnected"));
             }
         }

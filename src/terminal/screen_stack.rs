@@ -1,3 +1,5 @@
+use std::io;
+
 /// A bounded navigation stack with an immutable root position.
 #[derive(Debug)]
 pub struct ScreenStack<S> {
@@ -9,10 +11,10 @@ impl<S> ScreenStack<S> {
     /// `max_depth` includes the root; zero is invalid.
     /// # Errors
     /// Returns an error when the depth is zero.
-    pub fn new(root: S, max_depth: usize) -> std::io::Result<Self> {
+    pub fn new(root: S, max_depth: usize) -> io::Result<Self> {
         if max_depth == 0 {
-            return Err(std::io::Error::new(
-                std::io::ErrorKind::InvalidInput,
+            return Err(io::Error::new(
+                io::ErrorKind::InvalidInput,
                 "screen depth must be nonzero",
             ));
         }

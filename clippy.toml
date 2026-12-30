@@ -1,6 +1,10 @@
 # Policy, checks and scoped exceptions:
 # https://teamdman.github.io/teamy-docs/code-standards.html
 
+# Test fixtures can assert setup preconditions without weakening runtime linting.
+allow-expect-in-tests = true
+allow-unwrap-in-tests = true
+
 disallowed-methods = [
   { path = "std::env::set_var", reason = "Avoid setting global environment variables; use helpers (tempfile/TempEnv) or design APIs that accept configuration explicitly" },
   { path = "serde_json::from_str", reason = "Use facet_json::from_str instead." },

@@ -5,7 +5,10 @@ use eyre::Result;
 use eyre::bail;
 use facet::Facet;
 use figue as args;
+use std::env;
 use std::fs;
+use std::fs::DirEntry;
+use std::io;
 use std::path::Path;
 use std::path::PathBuf;
 
@@ -57,6 +60,7 @@ impl InitArgs {
     /// This function will return an error if the template cannot be copied, or if destination files would be overwritten without `--force`.
     #[expect(
         clippy::unused_async,
+        clippy::unused_async_trait_impl,
         reason = "command invoke methods share the async CLI dispatch shape"
     )]
     pub async fn invoke(self) -> Result<CliOutput> {
@@ -73,7 +77,7 @@ fn resolve_destination_path(raw: &str) -> Result<PathBuf> {
         return Ok(path);
     }
 
-    Ok(std::env::current_dir()
+    Ok(env::current_dir()
         .wrap_err("failed to resolve current directory")?
         .join(path))
 }
@@ -204,9 +208,9 @@ fn collect_copy_plan(
 
     let mut entries = fs::read_dir(current)
         .wrap_err_with(|| format!("failed to read directory {}", current.display()))?
-        .collect::<std::io::Result<Vec<_>>>()
+        .collect::<io::Result<Vec<_>>>()
         .wrap_err_with(|| format!("failed to read directory entry in {}", current.display()))?;
-    entries.sort_by_key(std::fs::DirEntry::path);
+    entries.sort_by_key(DirEntry::path);
 
     for entry in entries {
         let file_type = entry

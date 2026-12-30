@@ -1,6 +1,7 @@
 use directories_next::ProjectDirs;
 use eyre::bail;
 use std::env;
+use std::fs;
 use std::ops::Deref;
 use std::path::Path;
 use std::path::PathBuf;
@@ -14,7 +15,7 @@ pub static APP_HOME: LazyLock<AppHome> = LazyLock::new(|| match AppHome::resolve
     Ok(a) => a,
     Err(e) => {
         warn!("Warning: failed to resolve app home: {}", e);
-        AppHome(std::env::current_dir().unwrap_or_else(|_| PathBuf::from(".")))
+        AppHome(env::current_dir().unwrap_or_else(|_| PathBuf::from(".")))
     }
 });
 
@@ -35,7 +36,7 @@ impl AppHome {
     ///
     /// This function will return an error if creating the directories fails.
     pub fn ensure_dir(&self) -> eyre::Result<()> {
-        std::fs::create_dir_all(&self.0)?;
+        fs::create_dir_all(&self.0)?;
         Ok(())
     }
 

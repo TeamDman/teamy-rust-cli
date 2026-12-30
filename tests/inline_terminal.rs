@@ -48,28 +48,30 @@ fn replay_acknowledges_only_after_success() {
     let mut output = Vec::new();
     buffer.replay(&mut output).unwrap();
     assert_eq!(output, b"onetwo");
-    assert!(buffer.snapshot(10).unwrap().entries.is_empty());
+    assert_eq!(buffer.snapshot(10).unwrap().entries.len(), 0);
 }
 
 #[test]
 fn caller_can_layer_terminal_capture_with_an_independent_sink() {
+    use tracing::subscriber::with_default;
+    use tracing_subscriber::fmt;
     use tracing_subscriber::prelude::*;
     let terminal = TerminalLogBuffer::default();
     let independent = TerminalLogBuffer::default();
     let subscriber = tracing_subscriber::registry()
         .with(
-            tracing_subscriber::fmt::layer()
+            fmt::layer()
                 .without_time()
                 .with_ansi(false)
                 .with_writer(terminal.clone()),
         )
         .with(
-            tracing_subscriber::fmt::layer()
+            fmt::layer()
                 .without_time()
                 .with_ansi(false)
                 .with_writer(independent.clone()),
         );
-    tracing::subscriber::with_default(subscriber, || tracing::info!("synthetic event"));
+    with_default(subscriber, || tracing::info!("synthetic event"));
     assert!(
         terminal.snapshot(1).unwrap().entries[0]
             .text

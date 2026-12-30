@@ -1,14 +1,17 @@
 use crate::cli::global_args::GlobalArgs;
 use chrono::Local;
 use eyre::bail;
+use std::fmt::Display;
+use std::fs;
 use std::fs::File;
-use std::sync::Arc;
-use std::sync::Mutex;
+use std::io;
+use std::path::PathBuf;
 use teamy_cancellation::CancellationToken;
+use teamy_tracing::SharedWriter;
 use tracing::debug;
 use tracing_subscriber::EnvFilter;
 use tracing_subscriber::Registry;
-use tracing_subscriber::fmt::writer::BoxMakeWriter;
+use tracing_subscriber::fmt;
 use tracing_subscriber::prelude::*;
 use tracing_subscriber::util::SubscriberInitExt;
 
@@ -43,7 +46,7 @@ fn tracy_log_filter_directives() -> [&'static str; 7] {
     clippy::disallowed_macros,
     reason = "Logging initialization failed, so this bootstrap diagnostic cannot rely on the requested subscriber"
 )]
-fn report_logging_init_failure(error: &dyn std::fmt::Display) {
+fn report_logging_init_failure(error: &dyn Display) {
     eprintln!(
         "Failed to initialize tracing subscriber - are you running `cargo test`? If so, multiple test entrypoints may be running from the same process. https://github.com/tokio-rs/console/issues/505 : {error}"
     );
@@ -61,21 +64,17 @@ fn tracy_log_filter() -> eyre::Result<EnvFilter> {
 /// # Errors
 ///
 /// This function will return an error if creating the log file or directories fails.
-///
-/// # Panics
-///
-/// This function may panic if locking or cloning the log file handle fails.
 pub fn init_logging(
     global_args: &GlobalArgs,
     cancellation_token: CancellationToken,
 ) -> eyre::Result<()> {
     let subscriber = Registry::default();
 
-    let stderr_layer = tracing_subscriber::fmt::layer()
+    let stderr_layer = fmt::layer()
         .with_file(cfg!(debug_assertions))
         .with_line_number(cfg!(debug_assertions))
         .with_target(true)
-        .with_writer(std::io::stderr)
+        .with_writer(io::stderr)
         .pretty()
         .without_time()
         .with_filter(default_log_filter(global_args)?);
@@ -88,27 +87,20 @@ pub fn init_logging(
 
     let json_log_path = match global_args.log_file.as_ref() {
         None => None,
-        Some(path) if std::path::PathBuf::from(path).is_dir() => {
+        Some(path) if PathBuf::from(path).is_dir() => {
             let timestamp = Local::now().format("%Y-%m-%d_%H-%M-%S");
             let filename = format!("log_{timestamp}.ndjson");
-            Some(std::path::PathBuf::from(path).join(filename))
+            Some(PathBuf::from(path).join(filename))
         }
-        Some(path) => Some(std::path::PathBuf::from(path)),
+        Some(path) => Some(PathBuf::from(path)),
     };
     let json_layer = if let Some(ref json_log_path) = json_log_path {
         if let Some(parent) = json_log_path.parent() {
-            std::fs::create_dir_all(parent)?;
+            fs::create_dir_all(parent)?;
         }
         let file = File::create(json_log_path)?;
-        let file = Arc::new(Mutex::new(file));
-        let json_writer = BoxMakeWriter::new(move || {
-            file.lock()
-                .expect("failed to lock json log file")
-                .try_clone()
-                .expect("failed to clone json log file handle")
-        });
-
         let diagnostics = teamy_tracing::Diagnostics::default();
+        let json_writer = SharedWriter::new(file, diagnostics.clone());
         let json_layer = teamy_tracing::json_layer(json_writer, diagnostics.clone())
             .event_format(
                 teamy_tracing::FacetJson::default()

@@ -5,6 +5,10 @@ use super::OsString;
 use super::Path;
 use super::Spawned;
 use super::io;
+use crate::ui_process::child_channel;
+use std::ffi::OsStr;
+use std::fs::File;
+use std::iter;
 use std::os::windows::ffi::OsStrExt;
 use std::os::windows::io::AsRawHandle;
 use std::os::windows::io::FromRawHandle;
@@ -73,7 +77,7 @@ fn pipe() -> io::Result<(OwnedHandle, OwnedHandle)> {
     Ok((read, write))
 }
 
-fn quote(value: &std::ffi::OsStr) -> io::Result<Vec<u16>> {
+fn quote(value: &OsStr) -> io::Result<Vec<u16>> {
     let mut result = vec![u16::from(b'"')];
     let mut slashes = 0usize;
     for unit in value.encode_wide() {
@@ -92,11 +96,11 @@ fn quote(value: &std::ffi::OsStr) -> io::Result<Vec<u16>> {
         } else {
             slashes
         };
-        result.extend(std::iter::repeat_n(u16::from(b'\\'), count));
+        result.extend(iter::repeat_n(u16::from(b'\\'), count));
         result.push(unit);
         slashes = 0;
     }
-    result.extend(std::iter::repeat_n(u16::from(b'\\'), slashes * 2));
+    result.extend(iter::repeat_n(u16::from(b'\\'), slashes * 2));
     result.push(u16::from(b'"'));
     Ok(result)
 }
@@ -112,7 +116,7 @@ pub(in crate::ui_process) fn spawn(
     let parent = unsafe { GetCurrentProcessId() };
     // SAFETY: This function obtains the current process pseudo-handle.
     let current = unsafe { GetCurrentProcess() };
-    let creation = crate::ui_process::child_channel::creation_time(current)?;
+    let creation = child_channel::creation_time(current)?;
     let bootstrap = [
         OsString::from("--teamy-ui-ipc"),
         OsString::from(parent.to_string()),
@@ -166,8 +170,8 @@ pub(in crate::ui_process) fn spawn(
     drop(thread);
     Ok(Spawned {
         process: Process { handle: process },
-        input: Box::new(std::fs::File::from(parent_input)),
-        output: Box::new(std::fs::File::from(parent_output)),
+        input: Box::new(File::from(parent_input)),
+        output: Box::new(File::from(parent_output)),
         bootstrap: Some(Bootstrap {
             _input: child_input,
             _output: child_output,
